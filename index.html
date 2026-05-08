@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YogaBaba | Mindful Movement</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MediaPipe AI Libraries for Face Tracking -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">YogaBaba<span>.</span></div>
+    <nav>
+      <button class="nav-btn active" data-target="home" onclick="show('home')">Home</button>
+      <button class="nav-btn" data-target="about" onclick="show('about')">About Yoga</button>
+      <button class="nav-btn" data-target="poses" onclick="show('poses')">Yoga Asanas</button>
+      <button class="nav-btn" data-target="generator" onclick="show('generator')">Routine Generator</button>
+      <button class="nav-btn" data-target="faceyoga" onclick="show('faceyoga')">Face Yoga (AI)</button>
+      <button class="nav-btn" data-target="dashboard" onclick="show('dashboard')">Dashboard</button>
+      <!-- Auth Login Button -->
+      <button class="nav-btn" data-target="auth" onclick="show('auth')" id="nav-auth-btn">Login</button>
+    </nav>
+    <div class="sidebar-footer">
+      <p id="user-greeting">Namaste, Yogi 🙏</p>
+      <!-- Logout Button (Hidden by default) -->
+      <a href="#" id="logout-btn" onclick="logout()" style="display: none; color: var(--primary-color); text-decoration: none; font-size: 0.85rem; margin-top: 5px;">Log out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    
+    <!-- HOME SECTION -->
+    <section id="home" class="section active">
+      <div class="home-hero">
+        <h1 id="time-greeting">Namaste.</h1>
+        <p id="home-mantra" class="mantra-text"></p>
+      </div>
+      
+      <h3 class="quick-title">Where to today?</h3>
+      <div class="cards">
+        <div class="card hover-route" onclick="show('about')">
+          <div class="card-icon">📖</div>
+          <h3>About Yoga</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Discover the origins</p>
+        </div>
+        <div class="card hover-route" onclick="show('dashboard')">
+          <div class="card-icon">📊</div>
+          <h3>My Dashboard</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">View your evolution</p>
+        </div>
+        <div class="card hover-route" onclick="show('poses')">
+          <div class="card-icon">🧘‍♀️</div>
+          <h3>Yoga Asanas</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Explore the gallery</p>
+        </div>
+        <div class="card hover-route" onclick="show('faceyoga')">
+          <div class="card-icon">✨</div>
+          <h3>Face Yoga (AI)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Smart mirror tracking</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATION SECTION -->
+    <section id="auth" class="section">
+      <header>
+        <h1 id="auth-title">Welcome Back</h1>
+        <p class="subtitle" id="auth-subtitle">Sign in to continue your journey.</p>
+      </header>
+
+      <div class="auth-container">
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active" onsubmit="handleAuth(event, 'login')">
+          <div class="input-group" style="margin-bottom: 20px;">
+            <label>Email Address</label>
+            <input type="email" id="login-name" required placeholder="you@example.com" style="width: 100%;" />
+          </div>
+          <div class="input-group" style="margin-bottom: 20px;">
+            <label>Password</label>
+            <input type="password" required placeholder="••••••••" style="width: 100%;" />
+          </div>
+          <button type="submit" class="primary-btn" style="width: 100%;">Sign In</button>
+          <p class="auth-switch">New to YogaBaba? <span onclick="toggleAuth('signup')">Create an account</span></p>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form" onsubmit="handleAuth(event, 'signup')">
+          <div class="input-group" style="margin-bottom: 20px;">
+            <label>Full Name</label>
+            <input type="text" id="signup-name" required placeholder="Your full name" style="width: 100%;" />
+          </div>
+          <div class="input-group" style="margin-bottom: 20px;">
+            <label>Email Address</label>
+            <input type="email" required placeholder="you@example.com" style="width: 100%;" />
+          </div>
+          <div class="input-group" style="margin-bottom: 20px;">
+            <label>Password</label>
+            <input type="password" required placeholder="Create a password" style="width: 100%;" />
+          </div>
+          <button type="submit" class="primary-btn" style="width: 100%;">Create Account</button>
+          <p class="auth-switch">Already have an account? <span onclick="toggleAuth('login')">Sign in</span></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="section">
+      <header>
+        <h1>The Roots of Yoga</h1>
+        <p class="subtitle">A journey through thousands of years of mindful practice.</p>
+      </header>
+      <div class="about-hero">
+        <p>The word "Yoga" comes from the Sanskrit root <em>Yuj</em>, meaning "to yoke" or "to unite." The practice aims to create perfect harmony between the mind, body, and spirit.</p>
+      </div>
+      <div class="about-grid">
+        <div class="card about-card">
+          <h3>1. Pre-Classical (Vedic)</h3>
+          <p>Over 5,000 years ago in Northern India, yoga began with the Indus-Sarasvati civilization.</p>
+        </div>
+        <div class="card about-card">
+          <h3>2. Classical Yoga</h3>
+          <p>Defined by Patanjali's Yoga Sutras (around 200 CE) as an "eight-limbed path".</p>
+        </div>
+        <div class="card about-card">
+          <h3>3. Post-Classical</h3>
+          <p>Masters created a system designed to rejuvenate the body and prolong life (Hatha Yoga).</p>
+        </div>
+        <div class="card about-card">
+          <h3>4. Modern Period</h3>
+          <p>Yoga masters traveled to the West, evolving into countless styles balancing ancient philosophy with modern biomechanics.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section">
+      <header>
+        <h1>Your Dashboard</h1>
+        <p class="subtitle">Your practice is automatically logged when you sign in.</p>
+      </header>
+
+      <div id="dashboard-logged-out" class="dashboard-auth-prompt" style="display: none;">
+        <div class="prompt-icon">🧘‍♀️</div>
+        <h2>Unlock Your Evolution</h2>
+        <p>Sign in to automatically track your yoga streaks, view your real-time practice calendar, and save your progress.</p>
+        <button class="primary-btn" onclick="show('auth')" style="margin-top: 20px;">Sign in to Dashboard</button>
+      </div>
+
+      <div id="dashboard-logged-in" style="display: flex; gap: 30px; flex-wrap: wrap; align-items: stretch;">
+        <div class="card evolution-card aesthetic-card" style="flex: 1; min-width: 300px;">
+          <h3>Your Evolution</h3>
+          <p class="streak-text">Current Streak: <span id="streak-count">0 days</span></p>
+          <div class="progress-wrapper">
+            <div class="big-progress" id="progress-ring">
+              <div class="inner-circle" id="circle">0</div>
+            </div>
+          </div>
+          <div class="auto-log-badge" id="log-status">Awaiting Login...</div>
+        </div>
+
+        <div class="card calendar-card aesthetic-card" style="flex: 1; min-width: 300px;">
+          <div class="calendar-header">
+            <h3 id="cal-month" style="margin: 0; color: var(--primary-color);">Month Year</h3>
+          </div>
+          <div class="calendar-grid calendar-days">
+            <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+          </div>
+          <div class="calendar-grid calendar-dates" id="cal-dates">
+            <!-- Dates generated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOGA ASANAS -->
+    <section id="poses" class="section">
+      <header>
+        <h1>Yoga Asanas</h1>
+        <p class="subtitle">Click on any pose to master your alignment and breath.</p>
+      </header>
+      <div id="poseGrid" class="detailed-grid"></div>
+    </section>
+
+    <!-- GENERATOR -->
+    <section id="generator" class="section">
+      <header>
+        <h1>Craft Your Practice</h1>
+        <p class="subtitle">Tailor a routine to your body's exact needs today.</p>
+      </header>
+      <div class="form-container">
+        <div class="input-group">
+          <label>Age & Gender</label>
+          <div style="display: flex; gap: 10px;">
+            <input type="number" id="age" placeholder="Age" style="width: 70px;" />
+            <select id="gender" style="flex: 1;">
+              <option>Female</option>
+              <option>Male</option>
+              <option>Non-binary</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Primary Goal</label>
+          <select id="goal">
+            <option>Weight Loss</option>
+            <option>Deep Flexibility</option>
+            <option>Stress Relief & Sleep</option>
+            <option>Meditation Focus</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Fitness Level</label>
+          <select id="level">
+            <option>Gentle (Beginner)</option>
+            <option>Flow (Intermediate)</option>
+            <option>Power (Advanced)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Time (Mins)</label>
+          <input type="number" id="time" placeholder="e.g. 20" style="width: 100px;" />
+        </div>
+        <button class="primary-btn" onclick="generate()">Generate Flow</button>
+      </div>
+      <div id="plan" class="plan"></div>
+    </section>
+
+    <!-- FACE YOGA SECTION -->
+    <section id="faceyoga" class="section">
+      <header>
+        <h1>AI Face Yoga</h1>
+        <p class="subtitle">Let the AI voice guide you, or test your form in the Smart Mirror.</p>
+      </header>
+      
+      <div id="faceYogaGrid" class="cards">
+        <!-- Generated by JS -->
+      </div>
+
+      <!-- THE SMART MIRROR -->
+      <div id="smart-mirror-container" style="display: none; margin-top: 40px; text-align: center; background: var(--card-bg); padding: 30px; border-radius: var(--border-radius); box-shadow: var(--shadow);">
+        <h3 style="margin-bottom: 15px; font-family: 'Playfair Display', serif; font-size: 2rem;">Smart Mirror 🪞</h3>
+        <p id="ai-feedback" style="color: var(--primary-color); font-weight: bold; margin-bottom: 20px; font-size: 1.2rem;">
+          Waiting for you to begin...
+        </p>
+        
+        <div style="position: relative; width: 100%; max-width: 480px; margin: 0 auto; border-radius: 16px; overflow: hidden; background: #000;">
+          <video id="webcam" style="display: none;" autoplay playsinline></video>
+          <!-- Flipped canvas to act like a true mirror -->
+          <canvas id="output_canvas" width="480" height="360" style="width: 100%; display: block; transform: scaleX(-1);"></canvas>
+        </div>
+        
+        <button class="primary-btn" onclick="stopSmartMirror()" style="margin-top: 20px; background: #e74c3c;">Close Mirror</button>
+      </div>
+    </section>
+
+    <!-- MINDFUL AI ASSISTANT -->
+    <div id="chat-widget" class="chat-widget">
+      <!-- The Chat Window -->
+      <div id="chat-window" class="chat-window" style="display: none;">
+        <div class="chat-header">
+          <div>
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--text-main); margin: 0; letter-spacing: 0.5px;">Guru<span style="color: var(--primary-color);">.</span></h3>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Your mindful AI guide</p>
+          </div>
+          <button onclick="toggleChat()" class="close-chat">&times;</button>
+        </div>
+        
+        <div id="chat-messages" class="chat-messages">
+          <div class="message bot-message">Namaste. I am here to hold space for your questions. How can I guide your practice today?</div>
+        </div>
+        
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="Type your thought here..." onkeypress="handleChatEnter(event)">
+          <button onclick="sendMessage()" class="send-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- The Floating Button (Matches your dashboard cards) -->
+      <button id="chat-fab" class="chat-fab" onclick="toggleChat()">
+        <span style="color: var(--primary-color); font-size: 1.3rem;">✨</span>
+      </button>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL FOR POSE DETAILS -->
+<div id="poseModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
